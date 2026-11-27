@@ -5,13 +5,15 @@ components, module constants, toasts and non-React helpers; missing keys fall ba
 to English. Keep keys, `{name}` placeholders, HTML formatting tags, Go template
 actions and literal command/API examples intact when adding translations.
 
-The registered locales are English (`en`), Turkish (`tr`) and Simplified Chinese
-(`zh-CN`). The Preferences language control renders `LOCALES` directly. A saved
-`artex.locale` browser preference takes priority over browser language detection;
-otherwise an exact language tag, then its base language, is matched. Chinese
-browser variants use the available Simplified Chinese dictionary. Static export
-and unsupported languages retain the English default. Switching language saves
-the preference and reloads the page, following the existing module-level design.
+The registered locales are English (`en`), Turkish (`tr`), Simplified Chinese
+(`zh-CN`) and Hong Kong Traditional Chinese (`zh-HK`). The Preferences language
+control renders `LOCALES` directly. A saved `artex.locale` browser preference
+takes priority over browser language detection; otherwise an exact language tag,
+then its base language, is matched. Bare `zh` and Simplified Chinese tags use
+`zh-CN`. Hong Kong tags, Traditional script tags (`zh-Hant`) and Taiwan tags use
+the Hong Kong Traditional Chinese dictionary. Static export and unsupported
+languages retain the English default. Switching language saves the preference
+and reloads the page, following the existing module-level design.
 
 To add a locale, add `locales/<code>.json` and register it in `Locale`, `LOCALES`,
 `DICTIONARIES` and `INTL_LOCALES` in `index.ts`. Date/number formatting uses

@@ -12,8 +12,9 @@
 
 import tr from "./locales/tr.json";
 import zhCN from "./locales/zh-CN.json";
+import zhHK from "./locales/zh-HK.json";
 
-export type Locale = "tr" | "en" | "zh-CN";
+export type Locale = "tr" | "en" | "zh-CN" | "zh-HK";
 
 // Used when nothing is saved and the browser language is not one of LOCALES,
 // and for the static prerender, which has no browser.
@@ -23,6 +24,7 @@ export const LOCALES: { code: Locale; label: string }[] = [
   { code: "tr", label: "Türkçe" },
   { code: "en", label: "English" },
   { code: "zh-CN", label: "简体中文" },
+  { code: "zh-HK", label: "繁體中文" },
 ];
 
 const STORAGE_KEY = "artex.locale";
@@ -31,13 +33,30 @@ const DICTIONARIES: Record<Locale, Record<string, string>> = {
   tr: tr as Record<string, string>,
   en: {},
   "zh-CN": zhCN as Record<string, string>,
+  "zh-HK": zhHK as Record<string, string>,
 };
 
 const INTL_LOCALES: Record<Locale, string> = {
   tr: "tr-TR",
   en: "en-US",
   "zh-CN": "zh-CN",
+  "zh-HK": "zh-HK",
 };
+
+function matchBrowserLanguage(lang: string | undefined): Locale | undefined {
+  const tag = lang?.toLowerCase();
+  if (!tag) return undefined;
+  const exact = LOCALES.find((l) => l.code.toLowerCase() === tag);
+  if (exact) return exact.code;
+  // Traditional Chinese tags use Hong Kong Traditional Chinese.
+  // Bare "zh" and Simplified tags keep the existing Simplified Chinese match.
+  if (tag.startsWith("zh")) {
+    if (tag.includes("hant") || tag === "zh-tw" || tag.startsWith("zh-tw-")) return "zh-HK";
+    return "zh-CN";
+  }
+  const base = tag.split("-")[0];
+  return LOCALES.find((l) => l.code.toLowerCase().split("-")[0] === base)?.code;
+}
 
 function detectLocale(): Locale {
   // Prerendering (static export) has no window: it renders the default locale.
@@ -50,13 +69,8 @@ function detectLocale(): Locale {
     /* storage blocked: fall through to the browser language */
   }
   for (const lang of window.navigator.languages ?? [window.navigator.language]) {
-    const tag = lang?.toLowerCase();
-    const base = tag?.split("-")[0];
-    // Prefer a full BCP 47 match, then the available locale for that language.
-    const match =
-      LOCALES.find((l) => l.code.toLowerCase() === tag) ??
-      LOCALES.find((l) => l.code.toLowerCase().split("-")[0] === base);
-    if (match) return match.code;
+    const matched = matchBrowserLanguage(lang);
+    if (matched) return matched;
   }
   return DEFAULT_LOCALE;
 }

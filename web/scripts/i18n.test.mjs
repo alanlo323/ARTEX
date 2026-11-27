@@ -80,6 +80,27 @@ test("existing English and Turkish preferences and formatting are preserved", ()
   assert.equal(load({ languages: ["tr-TR"] }).api.locale, "tr");
 });
 
+test("Hong Kong Traditional Chinese preference and traditional browser tags", () => {
+  const saved = load({ saved: "zh-HK", languages: ["zh-CN"] });
+  assert.equal(saved.api.locale, "zh-HK");
+  assert.equal(saved.api.intlLocale, "zh-HK");
+  assert.equal(saved.document.documentElement.lang, "zh-HK");
+  assert.equal(saved.api.t("Language"), "語言");
+  assert.equal(saved.api.t("Preferences"), "偏好設定");
+  assert.equal(saved.api.t("Sign in"), "登入");
+  assert.equal(saved.api.t("Search"), "搜尋");
+  assert.equal(saved.api.t("Save"), "儲存");
+  assert.equal(saved.api.t("Upload"), "上載");
+  assert.equal(saved.api.t("Account"), "帳户");
+  assert.equal(saved.api.t("{count} tasks", { count: 3 }), "3 個任務");
+  assert.equal(saved.api.LOCALES.find((item) => item.code === "zh-HK")?.label, "繁體中文");
+
+  for (const tag of ["zh-HK", "zh-Hant", "zh-Hant-HK", "zh-TW", "ZH-hant-hk"]) {
+    assert.equal(load({ languages: [tag] }).api.locale, "zh-HK", tag);
+  }
+  assert.equal(load({ languages: ["zh-Hans-HK"] }).api.locale, "zh-CN");
+});
+
 test("switching persists the existing storage key and reloads once", () => {
   const state = load();
   state.api.setLocale("en");
