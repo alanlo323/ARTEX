@@ -1,0 +1,29 @@
+# Local cutover from the ARTEX 0.3.15 stack.
+# Keeps the previous host port and the existing Postgres volume.
+services:
+  artex:
+    # Windows bind mounts show up mode 0777. The new server refuses to start
+    # unless the CA key is root-only and skills are not writable by the agent.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        chmod 0755 /app/data /app/skills 2>/dev/null || true
+        chmod 0700 /app/keys 2>/dev/null || true
+        if [ -d /app/skills ]; then
+          find /app/skills -type d -exec chmod 0755 {} +
+          find /app/skills -type f -exec chmod 0644 {} +
+        fi
+        if [ -d /app/data/traffic/_ca ]; then
+          chmod 0700 /app/data/traffic/_ca
+          find /app/data/traffic/_ca -type f -exec chmod 0600 {} +
+        fi
+        exec /app/start.sh -addr :8787 -proxy :8788
+    ports: !override
+      - "0.0.0.0:8686:8787"
+      - "127.0.0.1:8788:8788"
+
+volumes:
+  pgdata:
+    name: artex_pgdata
+    external: true
