@@ -1,0 +1,45 @@
+# Translation workflow
+
+## Default target
+- locale: zh-HK
+- aliases: 繁體中文, Hong Kong Traditional Chinese
+- source: English UI strings. The English source text is the `t()` key.
+
+## Surfaces
+- in scope: web UI dictionaries (`web/src/i18n/locales/zh-HK.json` and the `zh-HK` registration in `web/src/i18n/index.ts`)
+- out of scope: docs, README, comments, JSDoc, logging, backend data, user content, model responses, protocol identifiers, tool output, and the other locale dictionaries (`tr`, `fr`, `pt-BR`, `zh-CN`, `vi`)
+
+## Include
+- web/src/i18n/locales/zh-HK.json
+- web/src/i18n/index.ts
+
+## Exclude
+- docs/**
+- **/*.md
+- **/*.{go,sql}
+- web/src/i18n/locales/tr.json
+- web/src/i18n/locales/fr.json
+- web/src/i18n/locales/pt-BR.json
+- web/src/i18n/locales/zh-CN.json
+- web/src/i18n/locales/vi.json
+
+## Missing detection
+- Run from `web/`: `npm run test:i18n` (`node scripts/check-i18n.mjs && node --test scripts/i18n.test.mjs`).
+- `check-i18n.mjs` collects every literal `t("...")` / `t('...')` call under `web/src` and every key in every `web/src/i18n/locales/*.json`. Each dictionary must contain every one of those keys, the value must be a non-empty string, and `{name}` placeholders must match the key.
+- A key is missing for zh-HK when `zh-HK.json` has no own property for it. Do not re-translate a key that already has a non-empty zh-HK value.
+- After `sync-main`, limit the scan to the git range `FROM...HEAD` plus unstaged files in that range, then keep only paths allowed by Include.
+
+## Process
+- Add the missing English key to `web/src/i18n/locales/zh-HK.json` with a Hong Kong Traditional Chinese value.
+- Keep `{name}` placeholders, HTML formatting tags, Go template actions, and literal command or API examples unchanged.
+- `zh-HK` is already registered in `Locale`, `LOCALES`, `DICTIONARIES` and `INTL_LOCALES`. Do not add another locale.
+- Bare `zh` and Simplified Chinese tags stay on `zh-CN`. Hong Kong tags, `zh-Hant` and Taiwan tags stay on `zh-HK`.
+
+## Verify
+- From `web/`: `npm run test:i18n`
+- From `web/`: `npm run build:static`
+
+## Style
+- comments/JSDoc/logging: English
+- user-facing: zh-HK
+- terminology: none
