@@ -5,15 +5,16 @@ components, module constants, toasts and non-React helpers; missing keys fall ba
 to English. Keep keys, `{name}` placeholders, HTML formatting tags, Go template
 actions and literal command/API examples intact when adding translations.
 
-The registered locales are English (`en`), Turkish (`tr`), Simplified Chinese
-(`zh-CN`) and Hong Kong Traditional Chinese (`zh-HK`). The Preferences language
-control renders `LOCALES` directly. A saved `artex.locale` browser preference
-takes priority over browser language detection; otherwise an exact language tag,
-then its base language, is matched. Bare `zh` and Simplified Chinese tags use
-`zh-CN`. Hong Kong tags, Traditional script tags (`zh-Hant`) and Taiwan tags use
-the Hong Kong Traditional Chinese dictionary. Static export and unsupported
-languages retain the English default. Switching language saves the preference
-and reloads the page, following the existing module-level design.
+The registered locales are English (`en`), Turkish (`tr`), French (`fr`), Brazilian
+Portuguese (`pt-BR`), Simplified Chinese (`zh-CN`), Hong Kong Traditional Chinese
+(`zh-HK`) and Vietnamese (`vi`). The Preferences language control renders
+`LOCALES` directly. A saved `artex.locale` browser preference takes priority
+over browser language detection; otherwise an exact language tag, then its base
+language, is matched. Bare `zh` and Simplified Chinese tags use `zh-CN`. Hong
+Kong tags, Traditional script tags (`zh-Hant`) and Taiwan tags use the Hong Kong
+Traditional Chinese dictionary. Static export and unsupported languages retain
+the English default. Switching language saves the preference and reloads the
+page, following the existing module-level design.
 
 To add a locale, add `locales/<code>.json` and register it in `Locale`, `LOCALES`,
 `DICTIONARIES` and `INTL_LOCALES` in `index.ts`. Date/number formatting uses
@@ -29,3 +30,7 @@ repository's parent of commit `e233c02` (the English translation migration), wit
 additional translations for current functionality and normalized UI terminology.
 This only localizes interface text; backend data, user content, model responses,
 protocol identifiers and tool output are not rewritten.
+
+The Vietnamese dictionary was translated from the English source keys by a
+native Vietnamese speaker, with terminology normalized to the terms Vietnamese
+security practitioners use. It has the same interface-only scope.
